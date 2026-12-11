@@ -25,6 +25,15 @@ const items = [
       >
         Enviar un email
       </a>
+      <button
+        id="copy-email"
+        type="button"
+        data-email={profile.email}
+        class="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border)] px-6 py-3 font-mono text-sm transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+        <span class="copy-email-label">Copiar email</span>
+      </button>
       <a
         href={profile.cvPdf}
         target="_blank"
@@ -33,6 +42,8 @@ const items = [
         ↓ Descargar CV (PDF)
       </a>
     </div>
+
+    <p id="copy-feedback" role="status" aria-live="polite" class="mt-3 h-5 font-mono text-xs text-[var(--color-accent)]"></p>
 
     <div class="reveal mx-auto mt-12 grid max-w-xl gap-3 sm:grid-cols-2">
       {
@@ -63,3 +74,41 @@ const items = [
     <p class="font-mono text-xs text-[var(--color-muted)]">{profile.location}</p>
   </div>
 </footer>
+
+<script>
+  const copyBtn = document.getElementById('copy-email') as HTMLButtonElement | null;
+  const feedback = document.getElementById('copy-feedback');
+  const label = copyBtn?.querySelector<HTMLElement>('.copy-email-label');
+  let timer: number | undefined;
+
+  async function copyText(text: string) {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    area.remove();
+  }
+
+  copyBtn?.addEventListener('click', async () => {
+    const email = copyBtn.dataset.email ?? '';
+    try {
+      await copyText(email);
+      if (label) label.textContent = '¡Copiado!';
+      if (feedback) feedback.textContent = `✓ ${email} copiado al portapapeles`;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (label) label.textContent = 'Copiar email';
+        if (feedback) feedback.textContent = '';
+      }, 2600);
+    } catch {
+      if (feedback) feedback.textContent = 'No se pudo copiar. Usá el enlace de email.';
+    }
+  });
+</script>

@@ -118,3 +118,52 @@ body {
   100% { box-shadow: 0 0 0 0 transparent; }
 }
 .pulse { animation: pulse-ring 2s infinite; }
+
+/* Enlace activo del nav */
+.nav-link.is-active {
+  color: var(--color-accent);
+}
+
+/* Foco visible accesible */
+:where(a, button, input, summary, dialog):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 0.4rem;
+}
+
+/* Modal de caso de estudio */
+.project-dialog {
+  margin: auto;
+  color-scheme: dark;
+}
+.project-dialog::backdrop {
+  background: color-mix(in srgb, #02060c 78%, transparent);
+  backdrop-filter: blur(5px);
+}
+.project-dialog[open] {
+  animation: dialog-in 0.22s ease-out;
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Estado vacío / tarjetas filtradas */
+.project-card.hidden {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-dialog[open] {
+    animation: none;
+  }
+  .pulse {
+    animation: none;
+  }
+}

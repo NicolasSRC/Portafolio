@@ -12,6 +12,8 @@ pnpm-debug.log*
 # environment variables
 .env
 .env.production
+# internal docs
+docs/
 # macOS / editor
 .DS_Store
 .vscode/

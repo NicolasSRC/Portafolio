@@ -12,9 +12,18 @@ const initials = profile.name
   <div class="mx-auto grid w-full max-w-6xl items-center gap-12 md:grid-cols-[1.4fr_1fr]">
     <!-- Texto -->
     <div class="reveal">
-      <p class="mb-4 font-mono text-sm text-[var(--color-accent)]">
-        <span class="cursor-blink">▍</span> Hola, soy
-      </p>
+      <div class="mb-4 flex flex-wrap items-center gap-3">
+        <p class="font-mono text-sm text-[var(--color-accent)]">
+          <span class="cursor-blink">▍</span> Hola, soy
+        </p>
+        <span class="inline-flex items-center gap-2 rounded-full border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/10 px-3 py-1 font-mono text-[0.68rem] text-[var(--color-accent)]">
+          <span class="relative flex h-2 w-2">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--color-accent)] opacity-70"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-[var(--color-accent)]"></span>
+          </span>
+          Disponible para nuevos proyectos
+        </span>
+      </div>
       <h1 class="text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">
         {profile.name}
       </h1>

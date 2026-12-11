@@ -3,16 +3,17 @@ import Section from './Section.astro';
 import { profile, education, certifications } from '../data/cv';
 
 const stats = [
-  { value: '5+', label: 'Años de experiencia' },
+  { value: '7+', label: 'Años de experiencia' },
   { value: '4', label: 'Roles de ingeniería' },
   { value: '∞', label: 'Ganas de aprender' },
 ];
 ---
 
 <Section id="sobre-mi" eyebrow="// 01. Sobre mí" title="Perfil profesional">
-  <div class="grid gap-10 md:grid-cols-[1.5fr_1fr]">
+  <div class="grid items-start gap-10 md:grid-cols-[1.5fr_1fr]">
+    <!-- Perfil + métricas -->
     <div class="reveal">
-      <p class="text-lg leading-relaxed text-[var(--color-muted)]">
+      <p class="max-w-2xl text-lg leading-relaxed text-[var(--color-muted)]">
         {profile.summary}
       </p>
 
@@ -28,36 +29,79 @@ const stats = [
       </div>
     </div>
 
-    <div class="reveal space-y-6">
-      <div>
-        <h3 class="mb-3 font-mono text-sm text-[var(--color-accent)]">Educación</h3>
-        <div class="space-y-3">
-          {
-            education.map((e) => (
-              <div class="card p-4">
-                <p class="font-semibold">{e.title}</p>
-                <p class="text-sm text-[var(--color-muted)]">{e.place}</p>
-                <p class="mt-1 font-mono text-xs text-[var(--color-accent)]">{e.detail}</p>
-              </div>
-            ))
-          }
-        </div>
+    <!-- Educación -->
+    <div class="reveal md:pt-1">
+      <h3 class="mb-3 font-mono text-sm text-[var(--color-accent)]">Educación</h3>
+      <div class="space-y-3">
+        {
+          education.map((e) => (
+            <div class="card relative overflow-hidden p-4 pl-5">
+              <span class="absolute inset-y-4 left-0 w-[3px] rounded-full bg-[var(--color-accent)]/60" />
+              <p class="font-semibold leading-snug">{e.title}</p>
+              <p class="mt-1 text-sm text-[var(--color-muted)]">{e.place}</p>
+              <p class="mt-2 inline-flex rounded-full bg-[var(--color-accent)]/10 px-2.5 py-0.5 font-mono text-[0.65rem] text-[var(--color-accent)]">
+                {e.detail}
+              </p>
+            </div>
+          ))
+        }
       </div>
+    </div>
+  </div>
 
+  <!-- Cursos y certificados -->
+  <div class="reveal mt-12 border-t border-[var(--color-border)] pt-10">
+    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h3 class="mb-3 font-mono text-sm text-[var(--color-accent)]">Cursos y certificados</h3>
-        <div class="space-y-3">
-          {
-            certifications.map((c) => (
-              <div class="card p-4">
-                <p class="font-semibold">{c.title}</p>
-                <p class="text-sm text-[var(--color-muted)]">{c.place}</p>
-                <p class="mt-1 font-mono text-xs text-[var(--color-accent)]">{c.detail}</p>
-              </div>
-            ))
-          }
-        </div>
+        <h3 class="font-mono text-sm text-[var(--color-accent)]">Cursos y certificados</h3>
+        <p class="mt-1 text-sm text-[var(--color-muted)]">
+          Formación continua en IA, backend y contenedores.
+        </p>
       </div>
+      <span class="rounded-full border border-[var(--color-border)] px-3 py-1 font-mono text-[0.65rem] text-[var(--color-muted)]">
+        {certifications.length} credenciales
+      </span>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        certifications.map((c) => (
+          <article class="card flex h-full flex-col p-4">
+            <div class="flex items-start justify-between gap-2">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent)]/10 text-[var(--color-accent)]">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="8" r="5" />
+                  <path d="M8.2 12.6 7 22l5-3 5 3-1.2-9.4" />
+                </svg>
+              </span>
+              <span class="rounded-full border border-[var(--color-border)] px-2 py-0.5 font-mono text-[0.6rem] text-[var(--color-muted)]">
+                {c.detail}
+              </span>
+            </div>
+
+            <h4 class="mt-3 text-sm font-semibold leading-snug">{c.title}</h4>
+            <p class="mt-1 text-xs text-[var(--color-muted)]">{c.place}</p>
+
+            {c.skills && c.skills.length > 0 && (
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                {c.skills.map((s) => (
+                  <span class="chip text-[0.65rem]">{s}</span>
+                ))}
+              </div>
+            )}
+
+            {c.credentialId ? (
+              <p class="mt-auto break-all pt-3 font-mono text-[0.6rem] leading-relaxed text-[var(--color-muted)]">
+                ID: {c.credentialId}
+              </p>
+            ) : (
+              <p class="mt-auto pt-3 font-mono text-[0.6rem] leading-relaxed text-[var(--color-muted)]">
+                Certificación profesional
+              </p>
+            )}
+          </article>
+        ))
+      }
     </div>
   </div>
 </Section>

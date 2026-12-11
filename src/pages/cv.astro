@@ -122,6 +122,12 @@ const MAX_BULLETS = 3;
                 <p class="mini-title">{c.title}</p>
                 <p class="mini-sub">{c.place}</p>
                 <p class="mini-detail">{c.detail}</p>
+                {c.skills && c.skills.length > 0 && (
+                  <p class="mini-detail">{c.skills.join(' · ')}</p>
+                )}
+                {c.credentialId && (
+                  <p class="mini-detail">ID: {c.credentialId}</p>
+                )}
               </div>
             ))
           }

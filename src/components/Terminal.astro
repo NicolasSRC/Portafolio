@@ -13,7 +13,16 @@ const data = {
   },
   skills: skillGroups.map((g) => ({ category: g.category, items: g.items })),
   experience: experience.map((e) => ({ role: e.role, company: e.company, period: e.period })),
-  projects: projects.map((p) => ({ name: p.name, stack: p.stack })),
+  projects: projects.map((p) => ({
+    id: p.id,
+    name: p.name,
+    tagline: p.tagline,
+    category: p.category,
+    stack: p.stack ?? [],
+    repos: p.repos ?? [],
+    deploy: p.deploy,
+    demo: p.demo,
+  })),
   cvPdf: profile.cvPdf,
 };
 ---
@@ -69,8 +78,11 @@ const data = {
   const M = 'color:var(--color-muted)';
   const T = 'color:var(--color-text)';
 
-  const esc = (s: string) =>
-    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const esc = (s?: string) =>
+    String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
 
   const commands: Record<string, () => string> = {
     help: () =>
@@ -80,6 +92,9 @@ const data = {
         `  <span style="${A}">skills</span>      Stack técnico`,
         `  <span style="${A}">experience</span>  Experiencia laboral`,
         `  <span style="${A}">projects</span>    Proyectos destacados`,
+        `  <span style="${A}">repos</span>       Repositorios de GitHub`,
+        `  <span style="${A}">repo</span> &lt;id&gt;   Detalle de un proyecto (ej: repo comanda)`,
+        `  <span style="${A}">deploy</span>      Cómo se despliega cada proyecto`,
         `  <span style="${A}">contact</span>     Datos de contacto`,
         `  <span style="${A}">cv</span>          Descargar el CV en PDF`,
         `  <span style="${A}">social</span>      GitHub / LinkedIn`,
@@ -110,9 +125,34 @@ const data = {
           (p: any, i: number) =>
             `<span style="${A}">${i + 1}.</span> <span style="${T}">${esc(
               p.name
-            )}</span>\n   <span style="${M}">${esc(p.stack.join(' · '))}</span>`
+            )}</span> <span style="${M}">· ${esc(p.category)}</span>\n   <span style="${M}">${esc(
+              p.tagline
+            )}</span>\n   <span style="${M}">${esc((p.stack ?? []).join(' · '))}</span>`
         )
-        .join('\n'),
+        .join('\n\n'),
+    repos: () =>
+      cv.projects
+        .map((p: any) => {
+          const projectRepos = p.repos ?? [];
+          if (!projectRepos.length) {
+            return `<span style="${A}">${esc(p.name)}</span> <span style="${M}">· demo: <a href="${p.demo}" target="_blank" style="${T}">${esc(p.demo)}</a></span>`;
+          }
+          const links = projectRepos
+            .map(
+              (r: any) =>
+                `<a href="${r.url}" target="_blank" style="${T}">${esc(r.label)}</a>`
+            )
+            .join(' · ');
+          return `<span style="${A}">${esc(p.name)}</span>\n   ${links}`;
+        })
+        .join('\n\n'),
+    deploy: () =>
+      cv.projects
+        .map(
+          (p: any) =>
+            `<span style="${A}">${esc(p.name)}</span>\n   <span style="${M}">${esc(p.deploy)}</span>`
+        )
+        .join('\n\n'),
     contact: () =>
       [
         `<span style="${A}">email:</span>    <a href="mailto:${cv.contact.email}" style="${T}">${esc(cv.contact.email)}</a>`,
@@ -154,11 +194,58 @@ const data = {
     if (cmd === '') return;
     if (commands[cmd]) {
       print(commands[cmd]());
-    } else {
-      print(
-        `<span style="color:#ff6b6b">comando no encontrado: ${esc(cmd)}</span>\n<span style="${M}">escribí <span style="${A}">help</span> para ver las opciones</span>`
-      );
+      return;
     }
+
+    if (cmd === 'repo' || cmd.startsWith('repo ')) {
+      const arg = cmd.slice(4).trim();
+      if (!arg) {
+        print(
+          `<span style="${M}">Uso:</span> <span style="${A}">repo</span> &lt;id&gt;\n<span style="${M}">Ids:</span> <span style="${T}">${cv.projects
+            .map((p: any) => p.id)
+            .join(' · ')}</span>`
+        );
+        return;
+      }
+
+      const project = cv.projects.find(
+        (p: any) => p.id === arg || p.name.toLowerCase().includes(arg)
+      );
+
+      if (!project) {
+        print(
+          `<span style="color:#ff6b6b">proyecto no encontrado: ${esc(arg)}</span>\n<span style="${M}">Probá con: <span style="${A}">repos</span></span>`
+        );
+        return;
+      }
+
+      const projectRepos = project.repos ?? [];
+      const repoLines = projectRepos.length
+        ? projectRepos
+            .map(
+              (r: any) =>
+                `  <a href="${r.url}" target="_blank" style="${T}">${esc(r.label)}</a> <span style="${M}">— ${esc(r.description)}</span>`
+            )
+            .join('\n')
+        : project.demo
+          ? `  <span style="${M}">demo:</span> <a href="${project.demo}" target="_blank" style="${T}">${esc(project.demo)}</a>`
+          : '';
+
+      print(
+        [
+          `<span style="${T}">${esc(project.name)}</span> <span style="${M}">· ${esc(project.category)}</span>`,
+          `<span style="${M}">${esc(project.tagline)}</span>`,
+          `<span style="${A}">stack:</span> <span style="${T}">${esc((project.stack ?? []).join(' · '))}</span>`,
+          repoLines,
+          `<span style="${A}">deploy:</span> <span style="${M}">${esc(project.deploy)}</span>`,
+        ].join('\n')
+      );
+      return;
+    }
+
+    print(
+      `<span style="color:#ff6b6b">comando no encontrado: ${esc(cmd)}</span>\n<span style="${M}">escribí <span style="${A}">help</span> para ver las opciones</span>`
+    );
   }
 
   // Mensaje de bienvenida
